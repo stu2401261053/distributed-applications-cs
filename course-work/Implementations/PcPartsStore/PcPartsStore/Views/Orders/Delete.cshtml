@@ -1,0 +1,22 @@
+﻿@model PcPartsStore.Models.Order
+
+@{
+    ViewData["Title"] = "Изтриване на поръчка";
+}
+
+<h2>Сигурни ли сте, че искате да изтриете тази поръчка?</h2>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Получател</dt>
+    <dd class="col-sm-9">@Model.CustomerName</dd>
+    <dt class="col-sm-3">Компонент</dt>
+    <dd class="col-sm-9">@Model.Component?.Name</dd>
+    <dt class="col-sm-3">Обща сума</dt>
+    <dd class="col-sm-9">@Model.TotalPrice.ToString("F2") €</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Потвърди изтриването</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>

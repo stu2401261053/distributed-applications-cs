@@ -1,0 +1,102 @@
+﻿@model PcPartsStore.Models.PaginatedList<PcPartsStore.Models.Order>
+
+@{
+    ViewData["Title"] = "Поръчки";
+    bool isAuthenticated = User.Identity != null && User.Identity.IsAuthenticated;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>📦 Поръчки</h2>
+    @if (isAuthenticated)
+    {
+        <a asp-action="Create" class="btn btn-success">+ Нова поръчка</a>
+    }
+</div>
+
+@if (isAuthenticated)
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3 p-3 bg-light border rounded">
+        <div class="col-md-4">
+            <input type="text" name="searchCustomer" value="@ViewData["SearchCustomer"]" class="form-control" placeholder="Търси по име на клиент..." />
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="searchStatus" value="@ViewData["SearchStatus"]" class="form-control" placeholder="Търси по статус (напр. Обработва се)..." />
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Търси</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+        </div>
+    </form>
+}
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Компонент</th>
+            <th>Получател</th>
+            <th>Адрес</th>
+            <th>К-во</th>
+            <th>
+                @if (isAuthenticated)
+                {
+                    <a class="text-white" asp-action="Index" asp-route-sortOrder="@ViewData["TotalSortParm"]" asp-route-searchCustomer="@ViewData["SearchCustomer"]" asp-route-searchStatus="@ViewData["SearchStatus"]">Обща сума ↕</a>
+                }
+                else
+                {
+                    <span>Обща сума</span>
+                }
+            </th>
+            <th>
+                @if (isAuthenticated)
+                {
+                    <a class="text-white" asp-action="Index" asp-route-sortOrder="@ViewData["DateSortParm"]" asp-route-searchCustomer="@ViewData["SearchCustomer"]" asp-route-searchStatus="@ViewData["SearchStatus"]">Дата ↕</a>
+                }
+                else
+                {
+                    <span>Дата</span>
+                }
+            </th>
+            <th>Статус</th>
+            @if (User.IsInRole("Admin"))
+            {
+                <th>Действия</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td class="fw-bold">@item.Component?.Name</td>
+                <td>@item.CustomerName</td>
+                <td>@item.ShippingAddress</td>
+                <td>@item.Quantity бр.</td>
+                <td class="text-success fw-bold">@item.TotalPrice.ToString("F2") €</td>
+                <td>@item.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                <td><span class="badge bg-info text-dark">@item.Status</span></td>
+                @if (User.IsInRole("Admin"))
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Редакция</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Изтрий</a>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (isAuthenticated && Model.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]" asp-route-pageNumber="@(Model.PageIndex - 1)" asp-route-searchCustomer="@ViewData["SearchCustomer"]" asp-route-searchStatus="@ViewData["SearchStatus"]">Предишна</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Страница @Model.PageIndex от @Model.TotalPages</span></li>
+            <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]" asp-route-pageNumber="@(Model.PageIndex + 1)" asp-route-searchCustomer="@ViewData["SearchCustomer"]" asp-route-searchStatus="@ViewData["SearchStatus"]">Следваща</a>
+            </li>
+        </ul>
+    </nav>
+}

@@ -1,0 +1,131 @@
+﻿@model PcPartsStore.Models.PaginatedList<PcPartsStore.Models.Component>
+
+@{
+    ViewData["Title"] = "Компютърни части";
+    bool isAuthenticated = User.Identity != null && User.Identity.IsAuthenticated;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>🖥️ Компютърни части</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-success">+ Добави нова част</a>
+    }
+</div>
+
+@if (isAuthenticated)
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3 p-3 bg-light border rounded">
+        <div class="col-md-4">
+            <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Търси по модел или SKU..." />
+        </div>
+        <div class="col-md-4">
+            <select name="categoryId" asp-items="@(ViewData["Categories"] as SelectList)" class="form-select">
+                <option value="">-- Всички категории --</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Търси</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+        </div>
+    </form>
+}
+else
+{
+    <div class="alert alert-info">
+        Влезте в профила си (Ниво 1), за да използвате търсене, сортиране и странициране.
+    </div>
+}
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Снимка</th>
+            <th>
+                @if (isAuthenticated)
+                {
+                    <a class="text-white" asp-action="Index" asp-route-sortOrder="@ViewData["NameSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" asp-route-categoryId="@ViewData["CurrentCategory"]">Модел ↕</a>
+                }
+                else
+                {
+                    <span>Модел</span>
+                }
+            </th>
+            <th>SKU</th>
+            <th>Категория</th>
+            <th>Производител</th>
+            <th>
+                @if (isAuthenticated)
+                {
+                    <a class="text-white" asp-action="Index" asp-route-sortOrder="@ViewData["PriceSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" asp-route-categoryId="@ViewData["CurrentCategory"]">Цена (€) ↕</a>
+                }
+                else
+                {
+                    <span>Цена (€)</span>
+                }
+            </th>
+            <th>Наличност</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" alt="@item.Name" style="width: 60px; height: 60px; object-fit: cover;" class="rounded border" />
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Няма</span>
+                    }
+                </td>
+                <td class="fw-bold">@item.Name</td>
+                <td><code>@item.Sku</code></td>
+                <td>@item.Category?.Name</td>
+                <td>@item.Manufacturer?.Name</td>
+                <td class="text-success fw-bold">@item.Price.ToString("F2") €</td>
+                <td>@item.StockQuantity бр.</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Детайли</a>
+                    @if (isAuthenticated && item.StockQuantity > 0)
+                    {
+                        <a asp-controller="Orders" asp-action="Create" asp-route-componentId="@item.Id" class="btn btn-sm btn-outline-success">Поръчай</a>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Редакция</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Изтрий</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (isAuthenticated && Model.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-sortOrder="@ViewData["CurrentSort"]"
+                   asp-route-pageNumber="@(Model.PageIndex - 1)"
+                   asp-route-searchString="@ViewData["CurrentFilter"]"
+                   asp-route-categoryId="@ViewData["CurrentCategory"]">Предишна</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Страница @Model.PageIndex от @Model.TotalPages</span>
+            </li>
+            <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-sortOrder="@ViewData["CurrentSort"]"
+                   asp-route-pageNumber="@(Model.PageIndex + 1)"
+                   asp-route-searchString="@ViewData["CurrentFilter"]"
+                   asp-route-categoryId="@ViewData["CurrentCategory"]">Следваща</a>
+            </li>
+        </ul>
+    </nav>
+}

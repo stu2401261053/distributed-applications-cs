@@ -1,0 +1,25 @@
+﻿@model PcPartsStore.Models.Component
+
+@{
+    ViewData["Title"] = "Изтриване на част";
+}
+
+<h2>Сигурни ли сте, че искате да изтриете този компонент?</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Модел</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+
+    <dt class="col-sm-3">SKU</dt>
+    <dd class="col-sm-9">@Model.Sku</dd>
+
+    <dt class="col-sm-3">Цена</dt>
+    <dd class="col-sm-9">@Model.Price.ToString("F2") €</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Потвърди изтриването</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>

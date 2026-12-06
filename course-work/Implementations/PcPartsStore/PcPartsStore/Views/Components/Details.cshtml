@@ -1,0 +1,54 @@
+﻿@model PcPartsStore.Models.Component
+
+@{
+    ViewData["Title"] = "Детайли за компонент";
+}
+
+<h2>Детайли за @Model.Name</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded border" />
+        }
+        else
+        {
+            <div class="p-5 bg-light border rounded text-center text-muted">Няма качена снимка</div>
+        }
+    </div>
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-4">Модел</dt>
+            <dd class="col-sm-8">@Model.Name</dd>
+
+            <dt class="col-sm-4">Артикулен номер (SKU)</dt>
+            <dd class="col-sm-8">@Model.Sku</dd>
+
+            <dt class="col-sm-4">Категория</dt>
+            <dd class="col-sm-8">@Model.Category?.Name</dd>
+
+            <dt class="col-sm-4">Производител</dt>
+            <dd class="col-sm-8">@Model.Manufacturer?.Name</dd>
+
+            <dt class="col-sm-4">Цена</dt>
+            <dd class="col-sm-8 fw-bold text-success">@Model.Price.ToString("F2") €</dd>
+
+            <dt class="col-sm-4">Наличност</dt>
+            <dd class="col-sm-8">@Model.StockQuantity бр.</dd>
+
+            <dt class="col-sm-4">Спецификации</dt>
+            <dd class="col-sm-8">@Model.Specifications</dd>
+
+            <dt class="col-sm-4">Дата на добавяне</dt>
+            <dd class="col-sm-8">@Model.AddedOn.ToString("dd.MM.yyyy HH:mm")</dd>
+        </dl>
+
+        <a asp-action="Index" class="btn btn-secondary">Назад към списъка</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Редактирай</a>
+        }
+    </div>
+</div>

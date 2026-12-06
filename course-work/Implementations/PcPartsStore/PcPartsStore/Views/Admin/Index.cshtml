@@ -1,0 +1,51 @@
+﻿@model IEnumerable<PcPartsStore.Controllers.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Управление на права";
+}
+
+<h2>⚙️ Управление на правата на потребителите</h2>
+<p class="text-muted">Само администратори (Ниво 2) имат достъп до тази страница.</p>
+
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Потребител (Имейл)</th>
+            <th>Текущо ниво / Роля</th>
+            <th>Промяна на права</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>
+                    @if (user.Role == "Admin")
+                    {
+                        <span class="badge bg-danger">Ниво 2: Администратор (Admin)</span>
+                    }
+                    else if (user.Role == "User")
+                    {
+                        <span class="badge bg-primary">Ниво 1: Потребител (User)</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Ниво 0: Без роля (None)</span>
+                    }
+                </td>
+                <td>
+                    <form asp-action="ChangeRole" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="userId" value="@user.UserId" />
+                        <select name="newRole" class="form-select form-select-sm w-auto">
+                            <option value="None" selected="@(user.Role == "None")">Ниво 0 (Без роля)</option>
+                            <option value="User" selected="@(user.Role == "User")">Ниво 1 (User)</option>
+                            <option value="Admin" selected="@(user.Role == "Admin")">Ниво 2 (Admin)</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-warning">Запази</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

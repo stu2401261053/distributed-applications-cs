@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Начало";
+}
+
+<div class="p-5 mb-4 bg-light rounded-3 border">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">Магазин за компютърни части</h1>
+        <p class="col-md-8 fs-5">
+            Добре дошли в информационната система за управление на хардуерни компоненти, производители, категории и поръчки.
+        </p>
+        <a class="btn btn-primary btn-lg me-2" asp-controller="Components" asp-action="Index">Разгледай компонентите</a>
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+            <a class="btn btn-success btn-lg" asp-controller="Orders" asp-action="Create">Направи поръчка</a>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Ниво 0: Гост</h5>
+                <p class="card-text">Преглед на наличните части, категории, производители и поръчки в режим за четене.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3 border-primary">
+            <div class="card-body">
+                <h5 class="card-title text-primary">Ниво 1: Потребител</h5>
+                <p class="card-text">Пълен достъп до търсене по критерии, сортиране, странициране и създаване на поръчки.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3 border-warning">
+            <div class="card-body">
+                <h5 class="card-title text-warning">Ниво 2: Администратор</h5>
+                <p class="card-text">Пълни CRUD операции върху всички таблици, качване на снимки и управление на потребителските права.</p>
+            </div>
+        </div>
+    </div>
+</div>
